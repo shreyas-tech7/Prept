@@ -29,6 +29,8 @@ export default function DashboardPage() {
   const [name, setName] = useState("there");
   const [sessions, setSessions] = useState<Session[]>([]);
   const [questionsAnswered, setQuestionsAnswered] = useState(0);
+  const [avgScore, setAvgScore] = useState<number | null>(null);
+  const [bestScore, setBestScore] = useState<number | null>(null);
 
   useEffect(() => {
     (async () => {
@@ -51,27 +53,24 @@ export default function DashboardPage() {
         .order("created_at", { ascending: false });
       setSessions((sess as Session[]) ?? []);
 
-      const { count } = await supabase
+      const { data: responses, count } = await supabase
         .from("responses")
-        .select("*", { count: "exact", head: true });
+        .select("score", { count: "exact" });
       setQuestionsAnswered(count ?? 0);
+
+      // Calculate average and best scores from individual question scores
+      if (responses && responses.length > 0) {
+        const scores = responses.map((r) => Number(r.score || 0));
+        const avg =
+          scores.reduce((sum, s) => sum + s, 0) / scores.length;
+        const best = Math.max(...scores);
+        setAvgScore(Math.round(avg * 10) / 10);
+        setBestScore(best);
+      }
 
       setLoading(false);
     })();
   }, []);
-
-  const completed = sessions.filter(
-    (s) => s.status === "completed" && s.total_score != null
-  );
-  const avgScore =
-    completed.length > 0
-      ? completed.reduce((sum, s) => sum + Number(s.total_score), 0) /
-        completed.length
-      : null;
-  const bestScore =
-    completed.length > 0
-      ? Math.max(...completed.map((s) => Number(s.total_score)))
-      : null;
 
   return (
     <div className="flex min-h-screen flex-col">
