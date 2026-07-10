@@ -22,9 +22,6 @@ export function Footer() {
             Get started
           </Link>
           <span className="text-[var(--text-tertiary)]">
-            Sparks Summer Challenge 2026
-          </span>
-          <span className="text-[var(--text-tertiary)]">
             © 2026 Prept
           </span>
         </div>

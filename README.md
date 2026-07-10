@@ -2,8 +2,6 @@
 
 > Practice smarter. Interview better.
 
-Built for **Sparks Summer Challenge 2026** (AI & Automation theme).
-
 Prept turns your browser into an interview coaching session. Pick a role, answer
 questions **out loud**, and get an AI score with specific, actionable coaching
 within seconds — for free.
