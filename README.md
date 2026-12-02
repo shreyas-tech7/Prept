@@ -154,7 +154,7 @@ Parked. The last deploy was 2026-07-10. The Supabase project is paused, so sign 
 
 ## Testing
 
-There is no test suite yet. Run `npm run lint`, `npx tsc --noEmit` and `npm run build`. CI runs the same checks plus a secret scan.
+Run `npm test` for the input check tests (Node 22 or newer). Also run `npm run lint`, `npx tsc --noEmit` and `npm run build`. CI runs all of these plus a secret scan.
 
 ## Known issues
 
@@ -164,7 +164,7 @@ There is no test suite yet. Run `npm run lint`, `npx tsc --noEmit` and `npm run 
 
 ## Security Notes
 
-- `/api/generate-question` and `/api/evaluate-answer` need a signed-in user. Input sizes are capped in `lib/limits.ts`.
+- `/api/generate-question` and `/api/evaluate-answer` need a signed-in user. Input sizes are capped and interview type, difficulty and question type are checked against allow lists in `lib/limits.ts`.
 - `GEMINI_API_KEY` is **only** ever read server-side inside `/app/api/*`
   routes — it is never exposed to the browser.
 - All database access is gated by Supabase Row Level Security.

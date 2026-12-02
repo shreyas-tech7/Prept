@@ -22,7 +22,7 @@ An AI interview coach in the browser. The user picks a role, answers questions o
 
 - Parked. Last Vercel deploy 2026-07-10 (READY).
 - The Supabase project is PAUSED. Sign in and history do not work until it is restored.
-- Lint, typecheck and build pass. There are no tests.
+- Lint, typecheck, build and the input check tests pass.
 - Next.js 14 still carries advisories that only a major upgrade fixes.
 
 ## Next work

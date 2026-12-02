@@ -2,7 +2,14 @@ import { NextRequest, NextResponse } from "next/server";
 import { generateJson } from "@/lib/gemini";
 import { buildEvaluationPrompt } from "@/lib/prompts";
 import { createServerClient } from "@/lib/supabase/server";
-import { LIMITS, fits, fitsOptional } from "@/lib/limits";
+import {
+  DIFFICULTIES,
+  LIMITS,
+  QUESTION_TYPES,
+  fits,
+  fitsOptional,
+  isOneOf,
+} from "@/lib/limits";
 import type { FeedbackResult } from "@/types";
 
 export async function POST(req: NextRequest) {
@@ -30,6 +37,16 @@ export async function POST(req: NextRequest) {
     if (!question || !answer) {
       return NextResponse.json(
         { error: "Missing question or answer" },
+        { status: 400 }
+      );
+    }
+
+    if (
+      (questionType != null && !isOneOf(questionType, QUESTION_TYPES)) ||
+      (difficulty != null && !isOneOf(difficulty, DIFFICULTIES))
+    ) {
+      return NextResponse.json(
+        { error: "Invalid question type or difficulty" },
         { status: 400 }
       );
     }

@@ -2,7 +2,14 @@ import { NextRequest, NextResponse } from "next/server";
 import { generateJson } from "@/lib/gemini";
 import { buildQuestionPrompt } from "@/lib/prompts";
 import { createServerClient } from "@/lib/supabase/server";
-import { LIMITS, fits } from "@/lib/limits";
+import {
+  DIFFICULTIES,
+  INTERVIEW_TYPES,
+  LIMITS,
+  fits,
+  isOneOf,
+  normalizeQuestionType,
+} from "@/lib/limits";
 import type { GeneratedQuestion } from "@/types";
 
 export async function POST(req: NextRequest) {
@@ -23,6 +30,13 @@ export async function POST(req: NextRequest) {
     if (!role || !interviewType || !difficulty) {
       return NextResponse.json(
         { error: "Missing required fields" },
+        { status: 400 }
+      );
+    }
+
+    if (!isOneOf(interviewType, INTERVIEW_TYPES) || !isOneOf(difficulty, DIFFICULTIES)) {
+      return NextResponse.json(
+        { error: "Invalid interview type or difficulty" },
         { status: 400 }
       );
     }
@@ -53,6 +67,7 @@ export async function POST(req: NextRequest) {
     });
 
     const parsed = await generateJson<GeneratedQuestion>(prompt, 500);
+    parsed.question_type = normalizeQuestionType(parsed.question_type, interviewType);
 
     return NextResponse.json(parsed);
   } catch (error) {

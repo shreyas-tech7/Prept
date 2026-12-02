@@ -24,7 +24,7 @@ AGENT-RULES END
 Put rules that are only for this project below this line. The installer keeps them.
 
 - Read PROJECT_CONTEXT.md next, then DECISIONS.md.
-- Every AI route must check the signed-in user before it calls Gemini. Size caps live in `lib/limits.ts`.
+- Every AI route must check the signed-in user before it calls Gemini. Size caps and allow lists live in `lib/limits.ts`.
 - All database reads and writes go through the user's Supabase session so RLS applies. Do not add a service role client.
 
 ### Commands
@@ -34,7 +34,7 @@ Put rules that are only for this project below this line. The installer keeps th
 | Install | `npm ci` |
 | Lint | `npm run lint` |
 | Typecheck | `npx tsc --noEmit` |
-| Test | No test suite yet. CI runs lint, typecheck and build. |
+| Test | `npm test` (node --test on `tests/*.test.mjs`) |
 | Build | `npm run build` |
 | Run | `npm run dev` then open http://localhost:3000 |
 
