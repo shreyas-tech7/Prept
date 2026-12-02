@@ -188,6 +188,7 @@ export function VoiceRecorder({ onSubmit, disabled }: VoiceRecorderProps) {
         <Textarea
           value={textValue}
           onChange={(e) => setTextValue(e.target.value)}
+          maxLength={8000}
           placeholder="Type your answer here, as if you were speaking it aloud…"
           className="min-h-[200px]"
           disabled={disabled}
