@@ -76,9 +76,10 @@ Open [http://localhost:3000](http://localhost:3000).
 ```
 NEXT_PUBLIC_SUPABASE_URL=
 NEXT_PUBLIC_SUPABASE_ANON_KEY=
-SUPABASE_SERVICE_ROLE_KEY=
 GEMINI_API_KEY=
 ```
+
+The code does not read a service role key. Do not add one.
 
 - **Supabase** values: Dashboard → Project Settings → API.
 - **Gemini** key: https://aistudio.google.com/apikey.
@@ -94,7 +95,7 @@ GEMINI_API_KEY=
 
 1. Push to GitHub.
 2. Import the repo into Vercel.
-3. Add the four environment variables in the Vercel dashboard.
+3. Add the three environment variables in the Vercel dashboard.
 4. Deploy.
 
 ## How It Works
@@ -136,14 +137,34 @@ prept/
 ├── lib/
 │   ├── supabase/{client,server}.ts
 │   ├── gemini.ts                  # Lazy Gemini client + JSON parsing
+│   ├── limits.ts                  # Input size caps for the AI routes
 │   └── prompts.ts                 # All AI prompts in one place
 ├── types/index.ts
 ├── middleware.ts                  # Protects /dashboard, /session, /history
-└── supabase/schema.sql
+├── supabase/schema.sql
+├── AGENTS.md, CLAUDE.md           # Rules for AI coding agents
+├── PROJECT_CONTEXT.md             # Short state of the project
+├── DECISIONS.md, RUNBOOK.md       # Decision log and ops steps
+└── .github/workflows/ci.yml       # Lint, typecheck, build, secret scan
 ```
+
+## Status
+
+Parked. The last deploy was 2026-07-10. The Supabase project is paused, so sign in and history do not work until it is restored. See RUNBOOK.md.
+
+## Testing
+
+There is no test suite yet. Run `npm run lint`, `npx tsc --noEmit` and `npm run build`. CI runs the same checks plus a secret scan.
+
+## Known issues
+
+- Next.js 14 has advisories that only an upgrade to 16 fixes.
+- A session that the user leaves early stays `in_progress` forever.
+- The AI routes have no rate limit. They now need a signed-in user and cap input size.
 
 ## Security Notes
 
+- `/api/generate-question` and `/api/evaluate-answer` need a signed-in user. Input sizes are capped in `lib/limits.ts`.
 - `GEMINI_API_KEY` is **only** ever read server-side inside `/app/api/*`
   routes — it is never exposed to the browser.
 - All database access is gated by Supabase Row Level Security.
