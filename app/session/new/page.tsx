@@ -167,6 +167,7 @@ export default function NewSessionPage() {
             <Input
               value={role}
               onChange={(e) => setRole(e.target.value)}
+              maxLength={200}
               placeholder="e.g. Product Manager, Software Engineer"
               className="h-12 text-base"
               autoFocus
@@ -205,6 +206,7 @@ export default function NewSessionPage() {
                 <Textarea
                   value={jobDescription}
                   onChange={(e) => setJobDescription(e.target.value)}
+                  maxLength={6000}
                   placeholder="Paste the job description here…"
                   className="mt-3 min-h-[140px]"
                 />

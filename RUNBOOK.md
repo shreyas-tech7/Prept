@@ -1,0 +1,44 @@
+# RUNBOOK.md
+
+## Start locally
+
+1. `npm ci`
+2. `cp .env.example .env.local` and fill in the three values.
+3. `npm run dev`, then open http://localhost:3000
+
+## Stop
+
+Press Ctrl+C in the terminal.
+
+## Deploy
+
+Vercel builds `main` on push. Set the three env vars in Vercel, Project Settings, Environment Variables.
+
+## Roll back
+
+In Vercel, open Deployments, pick the last good one and choose Promote to Production.
+In git, revert the bad merge commit on `main` and push.
+
+## Check health
+
+- Open the landing page. The guest demo works without keys.
+- Sign in and start a session. A question should appear within a few seconds.
+- In Supabase, check the project is Active, not Paused.
+
+## Restore the paused database (owner step)
+
+1. Open the Supabase dashboard and pick the prept project.
+2. Choose Restore project. Free projects can take a few minutes.
+3. Load the site and sign in to confirm.
+
+## Rotate a key (owner steps)
+
+1. Gemini: make a new key in Google AI Studio, set `GEMINI_API_KEY` in Vercel, redeploy, then delete the old key.
+2. Supabase anon key: rotate in Supabase, Project Settings, API. Set `NEXT_PUBLIC_SUPABASE_ANON_KEY` in Vercel and redeploy.
+
+## Common errors
+
+- 401 "Sign in required" from an API route: the user is signed out, or the Supabase project is paused.
+- 413 "Input too long": the answer or role is past the caps in `lib/limits.ts`.
+- 500 "Failed to generate question": `GEMINI_API_KEY` is missing or the model returned bad JSON.
+- Sign in hangs: the Supabase project is paused.

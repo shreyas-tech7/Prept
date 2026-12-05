@@ -39,5 +39,18 @@ next-env.d.ts
 
 # Claude Code tooling (local only)
 .claude/
-CLAUDE.md
 graphify-out/
+
+# Secrets and env files
+.env
+.env.*
+!.env.example
+*.key
+settings.local.json
+credentials.json
+
+# Other build output and tools
+dist/
+.venv/
+__pycache__/
+*.log

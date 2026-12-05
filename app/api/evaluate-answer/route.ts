@@ -2,10 +2,28 @@ import { NextRequest, NextResponse } from "next/server";
 import { generateJson } from "@/lib/gemini";
 import { buildEvaluationPrompt } from "@/lib/prompts";
 import { createServerClient } from "@/lib/supabase/server";
+import {
+  DIFFICULTIES,
+  LIMITS,
+  QUESTION_TYPES,
+  fits,
+  fitsOptional,
+  isOneOf,
+} from "@/lib/limits";
 import type { FeedbackResult } from "@/types";
 
 export async function POST(req: NextRequest) {
   try {
+    // Only signed-in users may spend model quota. The only caller is the
+    // protected /session page.
+    const supabase = createServerClient();
+    const {
+      data: { user },
+    } = await supabase.auth.getUser();
+    if (!user) {
+      return NextResponse.json({ error: "Sign in required" }, { status: 401 });
+    }
+
     const {
       role,
       question,
@@ -23,6 +41,24 @@ export async function POST(req: NextRequest) {
       );
     }
 
+    if (
+      (questionType != null && !isOneOf(questionType, QUESTION_TYPES)) ||
+      (difficulty != null && !isOneOf(difficulty, DIFFICULTIES))
+    ) {
+      return NextResponse.json(
+        { error: "Invalid question type or difficulty" },
+        { status: 400 }
+      );
+    }
+
+    if (
+      !fits(question, LIMITS.question) ||
+      !fits(answer, LIMITS.answer) ||
+      !fitsOptional(role, LIMITS.role)
+    ) {
+      return NextResponse.json({ error: "Input too long" }, { status: 413 });
+    }
+
     const prompt = buildEvaluationPrompt({
       role,
       question,
@@ -35,12 +71,7 @@ export async function POST(req: NextRequest) {
 
     // Persist the response (best-effort — never block feedback on a DB error).
     try {
-      const supabase = createServerClient();
-      const {
-        data: { user },
-      } = await supabase.auth.getUser();
-
-      if (user && sessionId) {
+      if (sessionId) {
         await supabase.from("responses").insert({
           session_id: sessionId,
           user_id: user.id,
