@@ -36,7 +36,7 @@ Checks run in this repo on 2026-12-27 (Node v24.22.1, npm 11.19.1, no keys or `.
 | `npm test` | exit 0, 4 tests, 4 pass, 0 fail |
 | `npm run build` | exit 0, compiled, static pages generated (13/13) |
 
-With no `.env.local`, the production build and the landing page render. Sign-in, saved sessions, history and the AI routes need valid Supabase and Gemini values. The landing page guest demo scores typed answers with a rule-based function in the browser (`components/landing/DemoSection.tsx`); it does not call Gemini.
+With no `.env.local`, the production build and the landing page render. Sign-in, saved sessions and history need valid Supabase values; the AI routes also need a Gemini key. The landing page guest demo scores typed answers with a rule-based function in the browser (`components/landing/DemoSection.tsx`); it does not call Gemini.
 
 ## Environment Variables
 
@@ -44,7 +44,7 @@ With no `.env.local`, the production build and the landing page render. Sign-in,
 | --- | --- | --- |
 | `NEXT_PUBLIC_SUPABASE_URL` | Browser and server Supabase clients | Supabase Dashboard → Project Settings → API |
 | `NEXT_PUBLIC_SUPABASE_ANON_KEY` | Browser and server Supabase clients | Supabase Dashboard → Project Settings → API |
-| `GEMINI_API_KEY` | Server only, in `app/api/generate-question` and `app/api/evaluate-answer` | <https://aistudio.google.com/apikey> |
+| `GEMINI_API_KEY` | Server only, via `lib/gemini.ts` from the two AI routes | <https://aistudio.google.com/apikey> |
 
 `.env.local` is git ignored. The code does not read a Supabase service role key. Do not add one.
 
@@ -159,13 +159,13 @@ As of 2026-12-27:
 - `npm audit` on 2026-12-27 reports 8 vulnerabilities (1 critical, 5 high, 2 moderate). `npm audit` says the fix for the Next.js advisories is a breaking upgrade to `next@16.5.3`, and `eslint-config-next` also moves to 16. Some dev-dependency fixes are available through `npm audit fix`; others need `--force`. No dependency was changed in this pass.
 - A session the user leaves early stays `in_progress` until the user resumes it from History and finishes it.
 - The AI routes have no rate limit. They need a signed-in user and cap input size (see `lib/limits.ts`).
-- The paused Supabase project (see Status) blocks sign-in and saved history on the live site.
+- The Supabase project is reported paused (see Status; not re-checked in this pass). While paused, sign-in and saved history do not work on the live site.
 
 ## Security Notes
 
 - `/api/generate-question` and `/api/evaluate-answer` require a signed-in user. Input sizes are capped and interview type, difficulty and question type are checked against allow lists in `lib/limits.ts`.
 - `/api/end-session` has no explicit sign-in check. It acts through the user's Supabase session, so Row Level Security blocks reads and updates for rows the user does not own.
-- `GEMINI_API_KEY` is only read server-side in `app/api/*` routes; it is never exposed to the browser.
+- `GEMINI_API_KEY` is read server-side only in `lib/gemini.ts` (called from `app/api/generate-question` and `app/api/evaluate-answer`); it is never exposed to the browser.
 - All database access goes through the user's Supabase session and Row Level Security.
 - Model JSON output is parsed defensively (markdown fences stripped, wrapped in try/catch).
 

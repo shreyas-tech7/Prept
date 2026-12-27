@@ -26,9 +26,11 @@ In git, revert the bad merge commit on `main` and push.
 
 - Open the landing page. The guest demo runs in the browser and needs no keys.
 - Sign in and start a session. A question should appear within a few seconds.
-- In Supabase, check the project is Active, not Paused.
+- In the Supabase dashboard, confirm the project is Active, not Paused.
 
-## Restore the paused database (owner step)
+## Restore the database if it is paused (owner step)
+
+The Supabase paused state was last reported on 2026-12-02 and was not re-checked in this pass. If the dashboard shows the project as Paused:
 
 1. Open the Supabase dashboard and pick the prept project.
 2. Choose Restore project. Free projects can take a few minutes.
