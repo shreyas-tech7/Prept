@@ -290,7 +290,7 @@ export default function SessionPage({ params }: { params: { id: string } }) {
                 <p className="font-display text-xl">Something went wrong</p>
                 <p className="max-w-xs text-sm text-[var(--text-secondary)]">
                   We couldn&apos;t generate a question. This usually means the
-                  Anthropic API key isn&apos;t set.
+                  Gemini API key isn&apos;t set.
                 </p>
                 <Button
                   onClick={() =>

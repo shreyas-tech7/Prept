@@ -15,15 +15,17 @@ An AI interview coach in the browser. The user picks a role, answers questions o
 ## Where things live
 
 - Pages and API routes: `app/`. AI routes: `app/api/generate-question`, `app/api/evaluate-answer`. Session close: `app/api/end-session`.
-- Prompts: `lib/prompts.ts`. Gemini client: `lib/gemini.ts`. Input caps: `lib/limits.ts`.
+- Prompts: `lib/prompts.ts`. Gemini client: `lib/gemini.ts`. Input caps and allow lists: `lib/limits.ts`.
+- Tests: `tests/limits.test.mjs` (4 tests).
 - Schema and RLS: `supabase/schema.sql`.
 
-## Current state (2026-12-02)
+## Current state (2026-12-27)
 
-- Parked. Last Vercel deploy 2026-07-10 (READY).
-- The Supabase project is PAUSED. Sign in and history do not work until it is restored.
-- Lint, typecheck, build and the input check tests pass.
-- Next.js 14 still carries advisories that only a major upgrade fixes.
+- Checked on 2026-12-27 (Node v24.22.1, npm 11.19.1, no keys in the environment): `npm ci`, `npm run lint`, `npx tsc --noEmit`, `npm test` (4 tests, 4 pass, 0 fail) and `npm run build` all pass.
+- CI `checks` passed on `main` on 2026-12-05 (run 47477825580).
+- https://prept-red-nine.vercel.app returned HTTP 200 on 2026-12-27. The last deploy date (2026-07-10, READY) is from the earlier 2026-12-02 note and was not verified from the repo.
+- The owner marked the project parked. The Supabase project is reported PAUSED (2026-12-02); this was not re-checked. Sign in and history do not work until it is restored.
+- `npm audit` on 2026-12-27 reports 8 vulnerabilities (1 critical, 5 high, 2 moderate). Next.js 14 still carries advisories that only a major upgrade fixes.
 
 ## Next work
 
