@@ -21,6 +21,13 @@ export function Navbar() {
   const { theme, toggle } = useTheme();
 
   useEffect(() => {
+    if (
+      !process.env.NEXT_PUBLIC_SUPABASE_URL ||
+      !process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY
+    ) {
+      setAuthed(false);
+      return;
+    }
     const supabase = createClient();
     supabase.auth.getUser().then(({ data }) => setAuthed(!!data.user));
     const { data: sub } = supabase.auth.onAuthStateChange((_e, session) => {

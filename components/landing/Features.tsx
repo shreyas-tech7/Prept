@@ -23,7 +23,7 @@ const features = [
   },
 ];
 
-const stats = ["5 interview types", "Real-time feedback", "Free to start"];
+const stats = ["3 interview types", "Real-time feedback", "Free to start"];
 
 export function Features() {
   return (

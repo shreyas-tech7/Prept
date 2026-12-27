@@ -7,7 +7,7 @@ export const metadata: Metadata = {
   title: "Prept — AI Interview Coach",
   description:
     "Practice smarter. Interview better. Prept coaches you through mock interviews with real-time voice input and instant AI feedback.",
-  metadataBase: new URL("https://prept.app"),
+  metadataBase: new URL("https://prept-red-nine.vercel.app"),
   openGraph: {
     title: "Prept — AI Interview Coach",
     description:

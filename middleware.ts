@@ -6,10 +6,12 @@ const protectedRoutes = ["/dashboard", "/session", "/history"];
 export async function middleware(req: NextRequest) {
   let res = NextResponse.next({ request: req });
 
-  const supabase = createServerClient(
-    process.env.NEXT_PUBLIC_SUPABASE_URL!,
-    process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!,
-    {
+  const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL;
+  const supabaseAnonKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
+
+  let isAuthed = false;
+  if (supabaseUrl && supabaseAnonKey) {
+    const supabase = createServerClient(supabaseUrl, supabaseAnonKey, {
       cookies: {
         getAll() {
           return req.cookies.getAll();
@@ -24,17 +26,16 @@ export async function middleware(req: NextRequest) {
           );
         },
       },
-    }
-  );
+    });
 
-  let isAuthed = false;
-  try {
-    const {
-      data: { user },
-    } = await supabase.auth.getUser();
-    isAuthed = !!user;
-  } catch {
-    isAuthed = false;
+    try {
+      const {
+        data: { user },
+      } = await supabase.auth.getUser();
+      isAuthed = !!user;
+    } catch {
+      isAuthed = false;
+    }
   }
 
   const isProtected = protectedRoutes.some((route) =>
